@@ -133,6 +133,8 @@
     return ' (холодный)';
   }
 
+  /* Блок «Хватит ли света?» — только справочные цифры (квизы/калькуляторы в ТЗ исключены);
+     неподтверждённый выбор уводим в WhatsApp. */
   function lightCheckHtml(pr) {
     var lmPerM2 = Math.round(pr.lumens / pr.area);
     return '' +
@@ -143,48 +145,19 @@
           '<div class="lc-fact"><b>до ' + pr.area + ' м²</b><span>рассчитана на комнату</span></div>' +
           '<div class="lc-fact"><b>' + lmPerM2 + ' лм/м²</b><span>плотность света</span></div>' +
         '</div>' +
-        '<p class="muted" style="font-size:14px;margin-bottom:12px">' +
+        '<p class="muted" style="font-size:14px;margin:0 0 12px">' +
           'Норма для жилой комнаты — 300–500 лм/м². Для гостиной и кухни берите с запасом, для спальни достаточно нижней границы.' +
         '</p>' +
-        '<div class="light-check__input">' +
-          '<div>' +
-            '<label for="lc-area">Площадь вашей комнаты, м²</label>' +
-            '<input type="number" id="lc-area" min="1" max="200" inputmode="decimal" placeholder="например, 18" aria-describedby="lc-verdict">' +
-          '</div>' +
-          '<button type="button" class="btn btn--primary btn--sm" id="lc-btn">Проверить</button>' +
-        '</div>' +
-        '<p class="lc-verdict" id="lc-verdict" role="status"></p>' +
-        '<p class="muted" style="font-size:13px;margin:8px 0 0">Цоколь ' + N7.esc(pr.base) +
+        '<p class="muted" style="font-size:13px;margin:0 0 12px">Цоколь ' + N7.esc(pr.base) +
           (pr.base === 'LED'
             ? ' — встроенные LED, лампа не меняется (ресурс ~30 000 ч).'
             : ' — лампу можно заменить на более яркую, если света не хватит.') +
         '</p>' +
+        '<a class="btn btn--whatsapp btn--sm js-wa" data-wa-id="' + pr.id + '" data-wa-note="Подберите светильник: подскажите по площади комнаты" href="#" target="_blank" rel="noopener">Подобрать под мою площадь в WhatsApp</a>' +
       '</div>';
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     render();
-
-    var btn = document.getElementById('lc-btn');
-    var input = document.getElementById('lc-area');
-    var verdict = document.getElementById('lc-verdict');
-    function check() {
-      var area = parseFloat(input.value);
-      if (!area || area < 1) {
-        verdict.textContent = 'Введите площадь комнаты в м².';
-        verdict.className = 'lc-verdict';
-        return;
-      }
-      if (area <= p.area) {
-        verdict.textContent = 'Хватит: модель рассчитана на комнату до ' + p.area + ' м², ваша — ' + area + ' м². ✓';
-        verdict.className = 'lc-verdict is-ok';
-      } else {
-        verdict.textContent = 'Не хватит: на ' + area + ' м² этой модели тесно (максимум ' + p.area + ' м²). Посмотрите модели мощнее в каталоге.';
-        verdict.className = 'lc-verdict is-no';
-      }
-      N7.notify('light_check', { product: p.name, area: area });
-    }
-    if (btn) btn.addEventListener('click', check);
-    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
   });
 })();

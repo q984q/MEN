@@ -321,7 +321,7 @@ function catalogPage() {
 function productPage() {
   return page({
     title: 'Товар — купить светильник в Астане | N7 CONSTRUCTION',
-    desc: 'Карточка товара: характеристики, блок «Хватит ли света», цена и наличие. Доставка по Астане за 1 день, гарантия 24 месяца.',
+    desc: 'Карточка товара: характеристики, световой поток и площадь комнаты, цена и наличие. Доставка по Астане за 1 день, гарантия 24 месяца.',
     path: '/product',
     active: 'catalog',
     main: `
@@ -413,7 +413,7 @@ function projectsPage() {
   <section class="section sec-light">
     <div class="container">
       <div class="head-row reveal"><h2>Выполненные объекты</h2></div>
-      <div class="projects-strip reveal" style="grid-template-columns:repeat(3,1fr)">
+      <div class="projects-strip reveal">
         ${cases.map(c => `
         <a class="proj-card" href="#project-form">
           <img src="/images/${c.img}.jpg" alt="${c.title}" width="600" height="450" loading="lazy">
@@ -763,7 +763,7 @@ function faqPage() {
     {
       title: 'Выбор и подбор',
       items: [
-        ['Как понять, какой мощности светильник нужен?', 'Норма для жилой комнаты — 300–500 лм/м². Умножьте площадь на 400 — получите примерный световой поток в люменах. В карточке каждого товара есть блок «Хватит ли света»: введите площадь, и он сам подскажет. Если лень считать — напишите площадь в WhatsApp, посчитаем за 15 минут.'],
+        ['Как понять, какой мощности светильник нужен?', 'Норма для жилой комнаты — 300–500 лм/м². Умножьте площадь на 400 — получите примерный световой поток в люменах, а в карточке каждого товара указан его световой поток и площадь, на которую он рассчитан. Если лень считать — напишите площадь комнаты в WhatsApp, подберём за 15 минут.'],
         ['Что такое цветовая температура и что выбрать?', '2700K — тёплый, уютный свет для спальни и гостиной. 3000K — нейтрально-тёплый, универсальный для кухни. 4000K — холодный, рабочий: офис, мастерская, примерочная. В жилой комнате чаще берут 2700–3000K.'],
         ['Цоколь E27, E14, GU10, LED — в чём разница?', 'E27 и E14 — классические винтовые лампы, лампу можно заменить на более яркую. GU10 — штырьковый цоколь для спотов. LED — встроенный источник: лампа не меняется, но служит около 30 000 часов. Всё указано в характеристиках товара.'],
         ['Можно посмотреть товар перед покупкой?', 'Да, самовывоз со склада в Астане. Напишите в WhatsApp — подтвердим наличие и отложим на ваше имя.']
@@ -894,23 +894,30 @@ function notFoundPage() {
     path: '/404', h1: '404',
     main: `
   <section class="sec-light">
-    <div class="container nf">
-      <div class="nf__code">404</div>
-      <h1>Страница не найдена</h1>
-      <p class="muted" style="max-width:420px;margin:0 auto">Возможно, ссылка устарела или в адресе опечатка. Вот куда можно пойти:</p>
-      <form class="nf__search" role="search" onsubmit="event.preventDefault();var q=this.q.value.trim();if(q)location.href='/catalog';">
-        <input type="search" name="q" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу">
-        <button class="btn btn--primary" type="submit">Найти</button>
-      </form>
-      <div class="nf__hints">
-        <a href="/catalog">Каталог</a>
-        <a href="/?hit=1">Хиты</a>
-        <a href="/delivery">Доставка</a>
-        <a href="/faq">Вопросы</a>
-        <a href="/contacts">Контакты</a>
+    <div class="container"><div class="nf">
+      <div class="nf__grid">
+        <div class="nf__media">
+          <img src="/images/404.jpg" alt="Выключенная лампа в тёмной комнате — страница не найдена" width="1376" height="768" decoding="async">
+          <div class="nf__code" aria-hidden="true">404</div>
+        </div>
+        <div class="nf__body">
+          <h1>Страница не найдена</h1>
+          <p class="muted" style="max-width:420px;margin:0">Возможно, ссылка устарела или в адресе опечатка. Поищите по каталогу или перейдите сразу куда нужно:</p>
+          <form class="nf__search" role="search" onsubmit="event.preventDefault();var q=this.q.value.trim();location.href='/catalog'+(q?'?q='+encodeURIComponent(q):'');">
+            <input type="search" name="q" placeholder="Например: люстра или E27" aria-label="Поиск по каталогу">
+            <button class="btn btn--primary" type="submit">Найти</button>
+          </form>
+          <div class="nf__hints">
+            <a href="/catalog">Каталог</a>
+            <a href="/?hit=1">Хиты</a>
+            <a href="/delivery">Доставка</a>
+            <a href="/faq">Вопросы</a>
+            <a href="/contacts">Контакты</a>
+          </div>
+          <p style="margin:24px 0 0"><a class="btn btn--whatsapp js-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">Помогите найти товар</a></p>
+        </div>
       </div>
-      <p style="margin-top:24px"><a class="btn btn--whatsapp js-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">Помогите найти товар</a></p>
-    </div>
+    </div></div>
   </section>`
   });
 }
@@ -945,7 +952,7 @@ function adminPage() {
         <form id="login-form">
           <div class="field">
             <label for="pass">Пароль</label>
-            <input type="password" id="pass" autocomplete="current-password" placeholder="••••••">
+            <input type="password" id="pass" autocomplete="current-password" placeholder="Введите пароль">
           </div>
           <button class="btn btn--primary btn--block" type="submit" style="margin-top:12px">Войти</button>
           <p class="attempt-err" id="login-err" role="alert"></p>
@@ -1047,8 +1054,26 @@ const pages = [
   ['admin.html', adminPage()]
 ];
 
+/* Типографика: неразрывные пробелы в разрядах чисел («2 000 ₸») и между числом и единицей
+   («24 месяца», «15 мин», «30 м²»). Только текстовые узлы — теги, атрибуты, <script>/<style> не трогаем. */
+function typo(html) {
+  const UNITS = '₸|%|м²|м|см|мм|лм|Вт|K|лк|часов|часа|час|ч|минут|минуты|мин|сек|с|шт|раз|месяца|месяцев|мес|года|лет|год|дней|дня|день|недели|недель|неделя|моделей|модели|варианта|вариантов|объектов|объекта|позиций';
+  let raw = false;
+  return html.split(/(<[^>]+>)/g).map(part => {
+    if (part.startsWith('<')) {
+      if (/^<(script|style|pre|code)\b/i.test(part)) raw = true;
+      else if (/^<\/(script|style|pre|code)>/i.test(part)) raw = false;
+      return part;
+    }
+    if (raw) return part;
+    return part
+      .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0')
+      .replace(new RegExp('(\\d) (?=(?:' + UNITS + ')(?![а-яё]))', 'g'), '$1\u00A0');
+  }).join('');
+}
+
 for (const [name, html] of pages) {
-  fs.writeFileSync(path.join(ROOT, name), html);
+  fs.writeFileSync(path.join(ROOT, name), typo(html));
   console.log('✓', name);
 }
 console.log('Готово:', pages.length, 'страниц');

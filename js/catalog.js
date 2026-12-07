@@ -14,16 +14,28 @@
     temps: [],
     bases: [],
     sort: 'popular',
+    q: '',
     shown: PAGE_SIZE
   };
 
-  /* Предварительный выбор из ?cat= (с главной) */
-  var initialCat = new URLSearchParams(location.search).get('cat');
+  /* Предварительный выбор из ?cat= (с главной) и ?q= (поиск с 404) */
+  var initialParams = new URLSearchParams(location.search);
+  var initialCat = initialParams.get('cat');
   if (initialCat) state.cats = [initialCat];
+  var initialQ = (initialParams.get('q') || '').trim().slice(0, 60);
+  if (initialQ) state.q = initialQ;
 
   function apply() {
     var list = N7.getProducts().slice();
 
+    if (state.q) {
+      var q = state.q.toLowerCase();
+      var names = N7.categoryNames() || {};
+      list = list.filter(function (p) {
+        var hay = [p.name, names[p.cat], p.desc, p.style, p.material, p.color, p.cat].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
     if (state.cats.length) list = list.filter(function (p) { return state.cats.indexOf(p.cat) >= 0; });
     if (state.priceMin != null) list = list.filter(function (p) { return p.price >= state.priceMin; });
     if (state.priceMax != null) list = list.filter(function (p) { return p.price <= state.priceMax; });
@@ -50,8 +62,16 @@
     grid.innerHTML = visible.map(N7.productCardHtml).join('');
 
     if (count) {
-      count.innerHTML = 'Найдено: <b>' + list.length + '</b> ' + plural(list.length, 'модель', 'модели', 'моделей');
+      count.innerHTML = 'Найдено: <b>' + list.length + '</b> ' + plural(list.length, 'модель', 'модели', 'моделей') +
+        (state.q ? ' <button type="button" class="chip is-on js-q-clear" aria-label="Сбросить поиск">Поиск: «' + N7.esc(state.q) + '» ×</button>' : '');
     }
+    var clearBtn = $('.js-q-clear', count || document);
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      state.q = '';
+      resetShown();
+      syncUrl();
+      render();
+    });
     if (empty) empty.hidden = list.length > 0;
     if (more) {
       more.hidden = list.length <= state.shown;
@@ -145,6 +165,7 @@
   function syncUrl() {
     var params = new URLSearchParams();
     if (state.cats.length === 1) params.set('cat', state.cats[0]);
+    if (state.q) params.set('q', state.q);
     var q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
   }

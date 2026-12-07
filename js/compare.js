@@ -37,7 +37,8 @@
       ['Стиль', function (p) { return N7.esc(p.style); }]
     ];
 
-    var html = '<div class="compare-scroll"><table class="compare-table">' +
+    var html = '<p class="compare-hint" aria-hidden="true">Листайте таблицу вбок, чтобы увидеть все модели →</p>' +
+      '<div class="compare-scroll"><table class="compare-table">' +
       '<thead><tr><th scope="col"><span class="sr-only">Параметр</span></th>' +
       items.map(function (p) {
         return '<th scope="col">' +

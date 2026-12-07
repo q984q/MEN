@@ -149,7 +149,23 @@ async function loadPage(file, url) {
     sort.value = 'price-asc';
     sort.dispatchEvent(new win.Event('change', { bubbles: true }));
     const firstPrice = doc.querySelector('#catalog-grid .p-card .price').textContent;
-    ok(firstPrice.includes('7 400'), 'самый дешёвый первый: ' + firstPrice);
+    ok(firstPrice.replace(/\u00A0/g,' ').includes('7 400'), 'самый дешёвый первый: ' + firstPrice);
+  }
+
+  console.log('== 3b. Каталог: текстовый поиск ?q= (с 404) ==');
+  {
+    const { dom, errors } = await loadPage('catalog.html', BASE + '/catalog?q=' + encodeURIComponent('люстра'));
+    ok(errors.length === 0, 'catalog?q=люстра без ошибок');
+    const doc = dom.window.document;
+    const cards = doc.querySelectorAll('#catalog-grid .p-card').length;
+    ok(cards >= 2 && cards < 12, 'по «люстра» меньше 12, но не 0: ' + cards);
+    ok(!!doc.querySelector('#catalog-count .js-q-clear'), 'чип «Поиск: … ×» показан');
+    doc.querySelector('#catalog-count .js-q-clear').click();
+    ok(doc.querySelectorAll('#catalog-grid .p-card').length === 8, 'сброс поиска → снова 8 на первой странице');
+    ok(!doc.querySelector('#catalog-count .js-q-clear'), 'чип скрыт после сброса');
+
+    const miss = await loadPage('catalog.html', BASE + '/catalog?q=zzzz');
+    ok(miss.errors.length === 0 && miss.dom.window.document.querySelector('#catalog-empty').hidden === false, 'ничего не найдено → пустое состояние');
   }
 
   console.log('== 4. Карточка товара: рендер, «хватит ли света», JSON-LD ==');
@@ -159,17 +175,11 @@ async function loadPage(file, url) {
     ok(!!doc.querySelector('#pdp-root h1'), 'h1 есть');
     ok(doc.querySelector('#pdp-root h1').textContent.includes('Кристалл'), 'товар = «Кристалл»');
     ok(!!doc.querySelector('.light-check'), 'блок «Хватит ли света»');
+    ok(!doc.querySelector('#lc-area, #lc-btn'), 'калькулятора площади нет (исключено ТЗ)');
+    ok(doc.querySelectorAll('.light-check .lc-fact').length === 3, 'три факта: лм / м² / лм/м²');
+    ok(!!doc.querySelector('.light-check .js-wa[data-wa-id]'), 'из блока — переход в WhatsApp');
     ok(doc.querySelectorAll('.spec-table tr').length >= 10, 'таблица характеристик');
     ok(doc.querySelectorAll('#pdp-similar .p-card').length >= 3, 'похожие товары');
-
-    /* проверка площади */
-    doc.querySelector('#lc-area').value = '20';
-    doc.querySelector('#lc-btn').click();
-    const v = doc.querySelector('#lc-verdict').textContent;
-    ok(v.includes('Хватит'), '20 м² → хватит: ' + v);
-    doc.querySelector('#lc-area').value = '50';
-    doc.querySelector('#lc-btn').click();
-    ok(doc.querySelector('#lc-verdict').textContent.includes('Не хватит'), '50 м² → не хватит');
 
     const ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent));
     const prod = ld.find(x => x['@type'] === 'Product');
@@ -253,7 +263,7 @@ async function loadPage(file, url) {
     ok(wa.getAttribute('rel') === 'noopener', 'rel=noopener');
 
     const text = win.N7.waProductText(win.N7.findProduct(2));
-    ok(text.includes('Люстра «Кристалл»') && text.includes('89 000'), 'текст о товаре: ' + text);
+    ok(text.includes('Люстра «Кристалл»') && text.replace(/\u00A0/g,' ').includes('89 000'), 'текст о товаре: ' + text);
     const enc = win.N7.waUrl(text);
     ok(enc.includes('?text='), 'закодированный text присутствует');
   }

@@ -402,7 +402,8 @@ ul, ol { margin: 0 0 1em; padding-left: 1.2em; }
 .hero__facts b { color: #fff; font-variant-numeric: tabular-nums; }
 
 /* Внутренние страницы: тёмный hero */
-.hero--page { min-height: 0; }
+.hero.hero--page { min-height: 0; max-height: none; }
+.hero > .container { width: 100%; } /* иначе flex сжимает контейнер под контент и заголовок «плавает» */
 .hero--page .hero__content { padding: 40px 0; max-width: 760px; }
 .hero--page h1 { font-size: clamp(26px, 3.5vw, 38px); }
 
@@ -760,19 +761,22 @@ ul, ol { margin: 0 0 1em; padding-left: 1.2em; }
 .lc-fact { background: var(--paper); border-radius: 8px; padding: 10px 12px; }
 .lc-fact b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
 .lc-fact span { font-size: 12px; color: var(--muted); }
-.light-check__input { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
-.light-check__input label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
-.light-check__input input { width: 130px; }
-.lc-verdict { margin-top: 12px; font-weight: 700; font-size: 15px; }
-.lc-verdict.is-ok { color: var(--ok); }
-.lc-verdict.is-no { color: var(--accent-2); }
-.lc-verdict:empty { display: none; }
+@media (max-width: 480px) { .light-check__facts { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .lc-fact { padding: 8px; } .lc-fact b { font-size: 13px; } }
 
 /* --- Сравнение --- */
 .compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper-2); }
 .compare-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
 .compare-table th, .compare-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .compare-table thead th { background: var(--paper); position: sticky; top: 0; }
+/* Первая колонка (названия параметров) закреплена слева — на мобильном таблица листается вбок */
+.compare-hint { display: none; }
+.compare-table tbody th { background: var(--paper-2); position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--line); }
+.compare-table thead th:first-child { z-index: 3; box-shadow: 1px 0 0 var(--line); }
+@media (max-width: 767px) {
+  .compare-hint { display: block; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .compare-table th, .compare-table td { padding: 10px; min-width: 150px; }
+  .compare-table tbody th { min-width: 110px; }
+}
 .compare-table tbody th { font-weight: 600; color: var(--muted); white-space: nowrap; }
 .compare-table img { width: 120px; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; background: var(--ink); }
 .compare-name { font-weight: 700; font-size: 15px; display: block; margin: 8px 0; color: var(--text); text-decoration: none; }
@@ -965,6 +969,13 @@ textarea { min-height: 110px; resize: vertical; }
 .kv-table th, .kv-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
 .kv-table th { font-weight: 700; width: 40%; }
 .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 767px) {
+  /* на телефоне «ключ / значение» в две строки — иначе узкая колонка значения вытягивает таблицу */
+  .kv-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .kv-table tr:last-child { border-bottom: 0; }
+  .kv-table th, .kv-table td { display: block; width: auto; padding: 0; border-bottom: 0; }
+  .kv-table th { margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+}
 .notice {
   background: #fff8e6;
   border: 1px solid #f0dca0;
@@ -976,18 +987,24 @@ textarea { min-height: 110px; resize: vertical; }
 .divider { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 
 /* --- 404 --- */
-.nf { text-align: center; padding: 64px 0; }
+.nf { padding: 56px 0; }
+.nf__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.nf__media { position: relative; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 16 / 9; background: var(--ink); }
+.nf__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .nf__code {
+  position: absolute; left: 24px; bottom: 12px; margin: 0;
   font-family: var(--font-head);
-  font-size: clamp(64px, 14vw, 120px);
+  font-size: clamp(56px, 7vw, 96px);
   font-weight: 700;
   color: var(--accent);
   line-height: 1;
   letter-spacing: -0.03em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, .65);
 }
-.nf__search { max-width: 420px; margin: 24px auto 0; display: flex; gap: 8px; }
-.nf__search input { flex: 1; }
-.nf__hints { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+.nf__body h1 { margin-bottom: 10px; }
+.nf__search { max-width: 460px; margin: 24px 0 0; display: flex; gap: 8px; }
+.nf__search input { flex: 1; min-width: 0; }
+.nf__hints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .nf__hints a {
   padding: 8px 14px;
   background: var(--paper-2);
@@ -996,8 +1013,17 @@ textarea { min-height: 110px; resize: vertical; }
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
 }
 .nf__hints a:hover { border-color: var(--accent); }
+@media (max-width: 860px) {
+  .nf { text-align: center; padding: 32px 0 48px; }
+  .nf__grid { grid-template-columns: 1fr; gap: 24px; }
+  .nf__search, .nf__hints { margin-left: auto; margin-right: auto; justify-content: center; }
+  .nf__search .btn { flex: 0 0 auto; }
+}
 
 /* --- Админка --- */
 .admin { max-width: 1000px; margin: 0 auto; padding: 32px var(--pad) 64px; }

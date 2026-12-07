@@ -14,7 +14,7 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function fmtPrice(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₸';
   }
   function getProducts() {
     return window.N7_getProducts ? window.N7_getProducts() : (window.N7_DEFAULT_PRODUCTS || []);
@@ -498,6 +498,7 @@
         var p = findProduct(wa.dataset.waId);
         if (p) text = waProductText(p);
       }
+      if (wa.dataset.waNote) text += '\n' + wa.dataset.waNote;
       openWhatsApp(text);
       return;
     }
@@ -531,7 +532,7 @@
         items.push({ href: null, label: labels[last] || last });
       }
     }
-    el.innerHTML = '<nav aria-label="Хлебные крошки"><ol>' + items.map(function (it, i) {
+    el.innerHTML = '<nav class="crumbs" aria-label="Хлебные крошки"><ol>' + items.map(function (it, i) {
       var lastItem = i === items.length - 1;
       return '<li>' + (it.href && !lastItem
         ? '<a href="' + it.href + '">' + esc(it.label) + '</a>'
