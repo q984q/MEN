@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — N7 CONSTRUCTION</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0C'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-weight='bold' font-size='14' fill='%23FF5A5F' text-anchor='middle'%3EN7%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body data-page="admin">
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="/"><span class="logo__n7">N7</span><span class="logo__word">CONSTRUCTION</span></a>
+      <div class="header__actions" style="margin-left:auto">
+        <a class="btn btn--ghost btn--sm" href="/" style="color:#fff">На сайт</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin">
+    <h1>Админка каталога</h1>
+
+    <div class="admin-gate" id="gate">
+      <div class="form-card">
+        <h2 style="font-size:18px">Вход</h2>
+        <form id="login-form">
+          <div class="field">
+            <label for="pass">Пароль</label>
+            <input type="password" id="pass" autocomplete="current-password" placeholder="••••••">
+          </div>
+          <button class="btn btn--primary btn--block" type="submit" style="margin-top:12px">Войти</button>
+          <p class="attempt-err" id="login-err" role="alert"></p>
+        </form>
+      </div>
+    </div>
+
+    <div id="panel" hidden>
+      <div class="warn-box">
+        <b>Важно:</b> изменения сохраняются в localStorage <b>этого браузера</b> и видны только вам.
+        Чтобы каталог обновился для всех посетителей — нажмите «Выгрузить data.js» и замените файл
+        <code>js/data.js</code> на сервере. Для совместного редактирования из разных устройств
+        нужен бэкенд (Supabase / Vercel KV) — см. инструкцию.
+      </div>
+
+      <div class="admin-toolbar">
+        <button type="button" class="btn btn--primary" id="btn-add">+ Добавить товар</button>
+        <button type="button" class="btn btn--outline" id="btn-export">Выгрузить data.js</button>
+        <button type="button" class="btn btn--ghost" id="btn-reset">Сбросить на эталон</button>
+      </div>
+      <p class="muted" id="count-info" style="margin-top:12px"></p>
+
+      <div class="admin-list" id="admin-list"></div>
+
+      <form class="admin-form" id="product-form" hidden>
+        <h2 style="font-size:18px">Товар</h2>
+        <div class="form-grid">
+          <div class="field field--full"><label for="f-name">Название *</label><input type="text" id="f-name" required></div>
+          <div class="field"><label for="f-cat">Категория</label>
+            <select id="f-cat">
+              <option value="pendant">Подвесные</option><option value="chandelier">Люстры</option>
+              <option value="sconce">Бра</option><option value="floor">Торшеры</option>
+              <option value="track">Трековые</option><option value="ceiling">Потолочные</option>
+            </select>
+          </div>
+          <div class="field"><label for="f-price">Цена, ₸ *</label><input type="number" id="f-price" min="0" required></div>
+          <div class="field"><label for="f-oldPrice">Старая цена (0 = нет)</label><input type="number" id="f-oldPrice" min="0"></div>
+          <div class="field"><label for="f-badge">Бейдж</label>
+            <select id="f-badge"><option value="">Нет</option><option>Хит</option><option>Новинка</option><option>Премиум</option></select>
+          </div>
+          <div class="field"><label for="f-temp">Температура, K</label><input type="number" id="f-temp" step="100"></div>
+          <div class="field"><label for="f-power">Мощность, Вт</label><input type="number" id="f-power"></div>
+          <div class="field"><label for="f-lumens">Световой поток, лм</label><input type="number" id="f-lumens"></div>
+          <div class="field"><label for="f-area">Площадь, м²</label><input type="number" id="f-area"></div>
+          <div class="field"><label for="f-base">Цоколь</label>
+            <select id="f-base"><option>E27</option><option>E14</option><option>GU10</option><option>LED</option></select>
+          </div>
+          <div class="field"><label for="f-dims">Размеры</label><input type="text" id="f-dims" placeholder="Ø 70 × H 55 см"></div>
+          <div class="field"><label for="f-material">Материал</label><input type="text" id="f-material"></div>
+          <div class="field"><label for="f-color">Цвет</label><input type="text" id="f-color"></div>
+          <div class="field"><label for="f-style">Стиль</label><input type="text" id="f-style"></div>
+          <div class="field"><label for="f-img">Фото (путь)</label><input type="text" id="f-img" placeholder="images/p-aura.jpg"></div>
+          <div class="field"><label for="f-w">Ширина, см</label><input type="number" id="f-w"></div>
+          <div class="field"><label for="f-h">Высота, см</label><input type="number" id="f-h"></div>
+          <div class="field field--full"><label class="check"><input type="checkbox" id="f-stock" checked><span>В наличии</span></label></div>
+          <div class="field field--full"><label for="f-desc">Описание</label><textarea id="f-desc"></textarea></div>
+        </div>
+        <div class="admin-toolbar">
+          <button class="btn btn--primary" type="submit">Сохранить</button>
+          <button class="btn btn--ghost" type="button" id="btn-cancel">Отмена</button>
+        </div>
+      </form>
+
+      <details style="margin-top:32px">
+        <summary style="cursor:pointer;font-weight:700">Инструкция: как менять товары</summary>
+        <div class="prose" style="margin-top:12px;font-size:14px">
+          <ol>
+            <li>Войдите по паролю, правьте товары кнопкой «Изменить».</li>
+            <li>Изменения видны сразу в каталоге <b>этого браузера</b>.</li>
+            <li>Чтобы изменения увидели все: «Выгрузить data.js» → заменить файл <code>js/data.js</code> на сервере (Vercel).</li>
+            <li>Не удаляйте товары, которые лежат в чужих корзинах — id переиспользовать нельзя.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script src="/js/data.js?v=1"></script>
+  <script src="/js/admin.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "n7-construction-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Статический продающий сайт магазина светильников N7 CONSTRUCTION (Астана)",
+  "scripts": {
+    "test": "node tools/test-site.js",
+    "build": "node tools/build.js",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
